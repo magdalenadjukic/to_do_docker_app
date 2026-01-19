@@ -1,0 +1,40 @@
+version: '3.8'
+name: 'to-do-app'
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "3001:3000"
+    env_file:
+      - .env
+    depends_on:
+      - mongo
+    networks:
+      - todo_network
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:3000"
+    networks:
+      - todo_network
+
+  mongo:
+    image: mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    networks:
+      - todo_network
+    healthcheck:
+      test: "mongo --eval 'db.adminCommand(\"ping\")'"
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+volumes:
+  mongo-data:
+
+networks:
+  todo_network:
